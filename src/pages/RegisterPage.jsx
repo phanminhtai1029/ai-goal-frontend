@@ -12,33 +12,27 @@ function RegisterPage() {
     e.preventDefault();
     setError('');
 
-    // --- BƯỚC KIỂM TRA MỚI ---
-    // Kiểm tra ngay tại frontend trước khi gửi đi
     if (password.length < 8) {
       setError('Mật khẩu phải có ít nhất 8 ký tự.');
-      return; // Dừng lại, không gửi yêu cầu
+      return; 
     }
-    // --- KẾT THÚC BƯỚC KIỂM TRA ---
 
     try {
+      // --- SỬA LỖI 404 LÀ Ở DÒNG NÀY ---
       await apiClient.post('/auth/register', { email, password });
       // Nếu thành công, chuyển hướng đến trang đăng nhập
-      navigate('/login');
+      navigate('/login', { state: { message: 'Đăng ký thành công! Vui lòng đăng nhập.' } });
     } catch (err) {
-      console.error("Lỗi đăng ký:", err.response); // Giữ lại để debug
+      console.error("Lỗi đăng ký:", err.response); 
       let errorMessage = 'Đã có lỗi xảy ra. Vui lòng thử lại.';
 
-      // Xử lý lỗi từ server một cách an toàn
       if (err.response && err.response.data && err.response.data.detail) {
         const detail = err.response.data.detail;
         
-        // Trường hợp lỗi là một chuỗi (ví dụ: "Email already registered")
         if (typeof detail === 'string') {
           errorMessage = detail;
         } 
-        // Trường hợp lỗi validation từ Pydantic (là một mảng các đối tượng)
         else if (Array.isArray(detail) && detail[0] && detail[0].msg) {
-          // Hiển thị thông báo lỗi thân thiện hơn
           if (detail[0].loc.includes('password')) {
             errorMessage = "Mật khẩu không hợp lệ. Phải có từ 8-72 ký tự.";
           } else {
@@ -68,7 +62,7 @@ function RegisterPage() {
               onChange={(e) => setEmail(e.target.value)}
               className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
               placeholder="nhapemail@cuaban.com"
-              required // Thêm thuộc tính required
+              required
             />
           </div>
           <div className="mb-6">
@@ -82,7 +76,7 @@ function RegisterPage() {
               onChange={(e) => setPassword(e.target.value)}
               className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline"
               placeholder="Ít nhất 8 ký tự"
-              required // Thêm thuộc tính required
+              required
             />
           </div>
           <div className="flex items-center justify-between">

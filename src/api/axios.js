@@ -1,25 +1,27 @@
 import axios from 'axios';
 
-// Tạo một instance của axios với cấu hình sẵn
+// Lấy URL của backend từ biến môi trường của Vite, hoặc dùng localhost nếu không có
+const baseURL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
+
 const apiClient = axios.create({
-  baseURL: 'http://127.0.0.1:8000', // Địa chỉ backend của bạn
-  headers: {
-    'Content-Type': 'application/json',
-  },
+    baseURL: baseURL,
+    headers: {
+        'Content-Type': 'application/json',
+    },
 });
 
-// Thêm một "interceptor" để tự động đính kèm token vào mỗi yêu cầu
+// Tự động đính kèm token vào mỗi yêu cầu nếu đã đăng nhập
 apiClient.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem('token');
-    if (token) {
-      config.headers['Authorization'] = `Bearer ${token}`;
+    (config) => {
+        const token = localStorage.getItem('token');
+        if (token) {
+            config.headers.Authorization = `Bearer ${token}`;
+        }
+        return config;
+    },
+    (error) => {
+        return Promise.reject(error);
     }
-    return config;
-  },
-  (error) => {
-    return Promise.reject(error);
-  }
 );
 
 export default apiClient;
